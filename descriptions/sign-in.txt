@@ -1,0 +1,12 @@
+Feature: sign in to the shop
+Who: a shopper with an account
+What they do: type email and password and press Sign in
+What should happen: they are signed in and go back to the page they came from
+
+What can go wrong:
+- a wrong password
+- too many wrong passwords
+- closing the browser after signing in
+- a cart that was filled before signing in
+
+Leave out: payment, returns

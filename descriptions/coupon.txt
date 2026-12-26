@@ -1,0 +1,13 @@
+Feature: apply a coupon at checkout
+Who: a signed-in shopper, and a guest
+What they do: type a coupon code and press Apply
+What should happen: the discount is shown and the total goes down
+
+What can go wrong:
+- a wrong coupon code
+- an expired coupon
+- an order below the minimum value
+- a second coupon
+- the delivery charge after the discount
+
+Leave out: payment, returns
