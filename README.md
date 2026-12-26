@@ -25,6 +25,14 @@ the last one, and write MODEL = "bonsai-2:4b" in generate.py:
 
     ollama pull bonsai-2:4b
 
+Bonsai often does not name the rule it used, and then you see CHECK THIS.
+To fix it, open prompt.txt and replace the line that starts with
+- In "steps" with these three lines. Do this only for Bonsai:
+
+    - In "title", say what you test, like "6 photos are refused".
+    - In "steps", write real values, like "Upload 6 photos".
+    - In "source", copy the full name of the rule, like "Photos > Upload limit".
+
 ## Run
 
     python index_docs.py                           store the rules in docs/
