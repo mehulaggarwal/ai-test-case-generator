@@ -58,3 +58,7 @@ page again, delete its .md file first.
     inbox/           files to import
     descriptions/    one .txt file for each feature
     prompt.txt       what we tell the model
+
+## Licence
+
+MIT. You can use, change and share this project. Keep the LICENSE file with it.
