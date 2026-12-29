@@ -6,7 +6,8 @@ https://tools.codekru.com/blog/build-ai-test-case-generator
 
 ## Set up
 
-You need Python 3.12 and Ollama (https://ollama.com/download).
+You need Python 3.12 or newer (https://www.python.org/downloads/) and
+Ollama (https://ollama.com/download). Tested with Python 3.12 and 3.15.
 
 Get the project: click the green Code button on GitHub, then Download ZIP,
 and unzip it. Or, if you use git:
@@ -15,19 +16,39 @@ and unzip it. Or, if you use git:
 
 Open a terminal in the project folder and run:
 
-    python3.12 -m venv .venv           (Windows: py -3.12 -m venv .venv)
-    source .venv/bin/activate          (Windows: .venv\Scripts\activate)
+    python3 -m venv .venv
+    source .venv/bin/activate
+
+On Windows, these two lines are different:
+
+    py -m venv .venv
+    .venv\Scripts\activate
+
+Then, on every computer. With 8 GB of memory or less, leave out the last line:
+
     pip install -r requirements.txt
+    pip install --no-deps chromadb==1.5.9
+    ollama pull all-minilm
     ollama pull qwen3.5:4b
 
-Laptop with 8 GB of memory? Use a smaller model. Run this line instead of
-the last one, and write MODEL = "bonsai-2:4b" in generate.py:
+all-minilm is a tiny model that finds the rules. qwen3.5:4b writes the tests.
+
+Why --no-deps? ChromaDB also asks for onnxruntime, which may not support a new
+Python for some months. We do not need it, because Ollama runs all-minilm.
+The other packages that this project needs are in requirements.txt.
+
+Laptop with 8 GB of memory? Use a smaller model. It needs a new version of
+Ollama, so update Ollama first:
 
     ollama pull bonsai-2:4b
 
+Then change the MODEL line in generate.py to this:
+
+    MODEL = "bonsai-2:4b"
+
 Bonsai often does not name the rule it used, and then you see CHECK THIS.
-To fix it, open prompt.txt and replace the line that starts with
-- In "steps" with these three lines. Do this only for Bonsai:
+To fix it, open prompt.txt and find the line that starts with `- In "steps"`.
+Put these three lines in its place. Do this only for Bonsai:
 
     - In "title", say what you test, like "6 photos are refused".
     - In "steps", write real values, like "Upload 6 photos".
@@ -41,10 +62,32 @@ To fix it, open prompt.txt and replace the line that starts with
     python check_tests.py descriptions/coupon.txt  test the generator
 
 The model needs about 4 GB of free memory, and bonsai-2:4b a little over
-2 GB. If your laptop cannot run them, you do not need Ollama. This writes the
-prompt to full_prompt.txt, and you paste it into an AI chat:
+2 GB. If your laptop cannot run them, download only all-minilm. This writes
+the prompt to full_prompt.txt, and you paste it into an AI chat:
 
     python generate.py descriptions/coupon.txt --prompt-only
+
+## Without Ollama
+
+If you may not install Ollama, ChromaDB can run the small model itself. Then
+you need Python 3.14, because onnxruntime does not install on 3.15 yet
+(December 2026). On a Mac with an Intel chip, use Python 3.12.
+
+1. Make the .venv with that version: `python3.14 -m venv .venv`, or on Windows
+   `py -3.14 -m venv .venv`.
+2. Leave out both "ollama pull" lines. In place of the line with --no-deps,
+   run `pip install chromadb==1.5.9 "tokenizers<1"`.
+3. In index_docs.py, find the line that starts with `embed =`. Replace it with
+   this one, and keep the four spaces in front:
+
+       embed = chromadb.utils.embedding_functions.DefaultEmbeddingFunction()
+
+4. Use generate.py with --prompt-only, as above.
+
+## You used this project before 29 December 2026?
+
+Download the project again into a new folder and follow the steps above. Copy
+your own files from docs/ and descriptions/, then run python index_docs.py.
 
 ## Use your own documents
 

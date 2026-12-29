@@ -1,4 +1,13 @@
-chromadb==1.5.9
 ollama==0.6.5
-markitdown[docx,pdf]==0.1.10
-tokenizers<1
+mammoth==1.13.1
+markdownify==1.2.4
+pypdf[crypto]==7.4.2
+numpy
+pyyaml
+orjson
+pybase64
+tenacity
+overrides
+jsonschema
+pydantic-settings
+opentelemetry-exporter-otlp-proto-grpc

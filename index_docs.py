@@ -4,6 +4,7 @@ import textwrap
 from pathlib import Path
 
 import chromadb
+from chromadb.utils.embedding_functions import OllamaEmbeddingFunction
 
 MAX_CHARS = 450  # the embedding model reads only about 256 tokens
 
@@ -54,11 +55,17 @@ def main():
     paths = sorted(Path("docs").glob("*.md"))
     files = {path.name: split_by_heading(path) for path in paths}
 
+    # all-minilm turns a text into 384 numbers. Ollama runs it for us.
+    embed = OllamaEmbeddingFunction(model_name="all-minilm")
+    embed(["test"])  # if this fails, the old index stays too
+
     client = chromadb.PersistentClient(path="chroma_db")
     if "rules" in [c.name for c in client.list_collections()]:
         client.delete_collection("rules")  # so deleted rules do not stay
     rules = client.create_collection(
-        "rules", configuration={"hnsw": {"space": "cosine"}}
+        "rules",
+        embedding_function=embed,
+        configuration={"hnsw": {"space": "cosine"}},
     )
     for file_name, chunks in files.items():
         for number, (name, text) in enumerate(chunks, start=1):

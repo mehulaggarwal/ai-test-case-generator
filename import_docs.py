@@ -1,13 +1,23 @@
 """Before step 1: turn the files in inbox/ into .md files in docs/."""
 import email
-import io
 import unicodedata
 from email import policy
 from pathlib import Path
 
-from markitdown import MarkItDown
+import mammoth
+from bs4 import BeautifulSoup
+from markdownify import markdownify
+from pypdf import PdfReader
 
 TYPES = [".docx", ".doc", ".html", ".pdf", ".md"]
+
+
+def html_to_markdown(html):
+    page = BeautifulSoup(html, "html.parser")
+    for tag in page(["script", "style"]):
+        tag.decompose()  # code of the page, not text for people
+    text = str(page.body or page)
+    return markdownify(text, heading_style="ATX", strip=["img"])
 
 
 def read_confluence_doc(file):
@@ -17,8 +27,23 @@ def read_confluence_doc(file):
     page = message.get_body(preferencelist=("html",))
     if page is None:
         raise ValueError("open it in Word and save it as .docx")
-    html = io.BytesIO(page.get_content().encode("utf-8"))
-    return MarkItDown().convert_stream(html, file_extension=".html")
+    return html_to_markdown(page.get_content())
+
+
+def read_file(file):
+    """Return the text of one file, with # in front of its headings."""
+    kind = file.suffix.lower()
+    if kind == ".doc":
+        return read_confluence_doc(file)
+    if kind == ".docx":
+        with file.open("rb") as word_file:
+            return html_to_markdown(mammoth.convert_to_html(word_file).value)
+    if kind == ".html":
+        return html_to_markdown(file.read_bytes())
+    if kind == ".pdf":
+        pages = PdfReader(file).pages
+        return "\n\n".join(page.extract_text() for page in pages)
+    return file.read_text(encoding="utf-8-sig")
 
 
 def import_file(file):
@@ -28,12 +53,8 @@ def import_file(file):
     if new_file.exists():
         return f"skipped, {new_file} is already there"
 
-    if file.suffix.lower() == ".doc":
-        text = read_confluence_doc(file).text_content
-    else:
-        text = MarkItDown().convert(file).text_content
     # Some PDFs store "fi" as one sign. This turns it back into letters.
-    text = unicodedata.normalize("NFKC", text)
+    text = unicodedata.normalize("NFKC", read_file(file)).strip() + "\n"
     new_file.write_text(text, encoding="utf-8")
 
     headings = sum(line.startswith("#") for line in text.splitlines())
