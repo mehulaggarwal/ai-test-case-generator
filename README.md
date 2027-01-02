@@ -4,6 +4,9 @@ A small Python project that writes test cases from your own product rules.
 The article that explains it, step by step:
 https://tools.codekru.com/blog/build-ai-test-case-generator
 
+The video that builds it from an empty folder (34 minutes):
+https://youtu.be/nu83LX67VH8
+
 ## Set up
 
 You need Python 3.12 or newer (https://www.python.org/downloads/) and
